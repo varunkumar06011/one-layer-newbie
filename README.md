@@ -4,6 +4,7 @@ T-shirt shop by MVS, friends from the corner. Ready designs and custom pieces, w
 
 - Oversized tee ₹250, collar T-shirt ₹350, sizes M, L, XL, XXL
 - White, black, blue, lavender and beige, with prints that adjust to the shirt colour
+- Designs print on the back; a shopper can switch to the front on the product page or in the studio
 - 3D clothing rail on the home page, 3D preview on every product and in the custom studio
 - Orders go to WhatsApp **93917 98370** with a generated photo of the tees, sizes and quantities
 
@@ -47,7 +48,7 @@ Prices in a message can be edited by the sender, so check the total against your
 
 | What | Where |
 | --- | --- |
-| Prices, WhatsApp number, sizes, shirt colours, design names | `js/catalog.js` |
+| Prices, WhatsApp number, sizes, shirt colours, design names, each design's first colour and rail backdrop | `js/catalog.js` |
 | Add a design | put the file in `tools/source/`, add a line in `tools/prepare_art.py` and in `js/catalog.js`, then `python3 tools/prepare_art.py && npm run photos`. For dark shirts also add a recipe in `tools/variants.py` and `tones` in the catalog. |
 | Page text | `index.html` |
 | Look | `css/styles.css` |

@@ -41,7 +41,7 @@ for (const style of Object.values(STYLES)) {
       const { webp, jpg } = await page.evaluate((args) => window.shoot(...args).then(() => ({
         webp: window.encode('image/webp', 0.86),
         jpg: window.encode('image/jpeg', 0.84, '#e6e3da'),
-      })), [product.id, style.id, colour.id]);
+      })), [product.id, style.id, colour.id, Math.PI, 'back']);
       await save(`${name}.webp`, webp);
       await save(`${name}.jpg`, jpg);
 

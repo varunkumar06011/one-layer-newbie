@@ -40,7 +40,7 @@
         </div>
         <div class="rail-stage">
           <canvas id="railCanvas" tabindex="0" aria-label="3D clothing rail. Use left and right arrow keys to browse, Enter to open."></canvas>
-          <p class="rail-hint">swipe the rail · tap a tee</p>
+          <p class="rail-hint">back prints · swipe · tap a tee</p>
         </div>
         <div class="rail-foot">
           <div class="rail-info" aria-live="polite">
@@ -60,7 +60,7 @@
       <section class="shop" id="shop">
         <div class="sec-head">
           <h2>The drop</h2>
-          <p>Ready to order. Every design goes on either tee, in five colours and sizes M, L, XL and XXL.</p>
+          <p>Ready to order, printed big on the back. Every design goes on either tee, in five colours and sizes M, L, XL and XXL.</p>
         </div>
         <div class="controls">
           <div class="filters" id="filters" role="group" aria-label="Filter designs"></div>
@@ -114,8 +114,8 @@
           <canvas id="pdpCanvas" aria-label="3D preview. Drag to turn the T-shirt."></canvas>
           <img id="pdpFallback" alt="" hidden>
           <div class="stage-tools">
-            <button type="button" data-face="front">Front</button>
             <button type="button" data-face="back">Back</button>
+            <button type="button" data-face="front">Front</button>
             <span>drag to turn</span>
           </div>
         </div>
@@ -127,7 +127,7 @@
           <p class="price" id="pdpPrice"></p>
 
           <fieldset><legend>Tee</legend><div class="seg wide-seg" id="pdpStyle"></div></fieldset>
-          <fieldset><legend>Colour <small data-colour-name>White</small></legend><div class="swatches" id="pdpColours" data-colour-switch role="group" aria-label="T-shirt colour"></div></fieldset>
+          <fieldset><legend>Colour <small data-colour-name></small></legend><div class="swatches" id="pdpColours" role="group" aria-label="T-shirt colour"></div></fieldset>
           <fieldset><legend>Print on</legend><div class="seg" id="pdpSide"></div></fieldset>
           <fieldset><legend>Size <a id="sizeHelp" target="_blank" rel="noopener">Need help with size?</a></legend><div class="sizes" id="pdpSizes"></div></fieldset>
           <p class="error" id="pdpError" role="alert" hidden>Choose a size first.</p>
@@ -149,8 +149,8 @@
         <div class="stage">
           <canvas id="studioCanvas" aria-label="3D preview of your custom T-shirt. Drag to turn."></canvas>
           <div class="stage-tools">
-            <button type="button" data-face="front">Front</button>
             <button type="button" data-face="back">Back</button>
+            <button type="button" data-face="front">Front</button>
             <span>drag to turn</span>
           </div>
         </div>

@@ -7,6 +7,8 @@ export const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const waLink = (text) => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
 export const colourOf = (id) => COLOURS.find((c) => c.id === id) || COLOURS[0];
+/* A shopper's choice is a colour id, or 'mix': every design on its own colour. */
+export const colourFor = (id, choice) => colourOf(choice === 'mix' ? PRODUCTS.find((p) => p.id === id).colour : choice).id;
 /* white keeps the plain file name */
 export const variant = (id, style, colour = 'white') => `${id}-${style}${colour === 'white' ? '' : `-${colour}`}`;
 export const shot = (id, style, colour) => `assets/shots/${variant(id, style, colour)}.webp`;
@@ -15,9 +17,11 @@ export const art = (id, colour = 'white') => {
   return `assets/art/${id}${tone ? `-${tone}` : ''}.webp`;
 };
 
+const MIX = { id: 'mix', label: 'Mixed colours', hex: 'conic-gradient(#1f4a99 25%, #b9a9d0 0 50%, #d9c9a8 0 75%, #1b1b1e 0)' };
+
 /* Round colour buttons. Returns a setter. */
-export function swatches(host, value, onPick) {
-  return toggles(host, COLOURS.map((c) => ({
+export function swatches(host, value, onPick, { mix = false } = {}) {
+  return toggles(host, (mix ? [MIX, ...COLOURS] : COLOURS).map((c) => ({
     value: c.id, label: '', attrs: `style="--c:${c.hex}" aria-label="${c.label}" title="${c.label}"`,
   })), value, onPick);
 }

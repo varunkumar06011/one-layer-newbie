@@ -2,7 +2,7 @@
 import * as T from '../assets/vendor/three.min.js';
 import { Shirt, makeHanger, createStage, frame, loadImage } from './shirt3d.js';
 import { PRODUCTS, STYLES } from './catalog.js';
-import { $, rupees, shot, art, colourOf } from './util.js';
+import { $, rupees, shot, art, colourOf, colourFor } from './util.js';
 
 const RAIL_Y = 1.67;
 
@@ -10,10 +10,11 @@ export function createRail({ style, colour, onOpen }) {
   const section = $('.rail');
   const canvas = $('#railCanvas');
   const count = PRODUCTS.length;
-  let pos = 3, target = 3, current = -1, styleId = style, colourId = colour, wanted = 0;
+  let pos = 2, target = 2, current = -1, styleId = style, colourId = colour, wanted = 0;
   let stage = null, flatImg = null, sideGap = 2.1, lastInput = 0;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const hexFor = (p) => colourOf(colourFor(p.id, colourId)).hex;
   const ticks = $('#railTicks');
   ticks.innerHTML = PRODUCTS.map((p, i) => `<button type="button" data-i="${i}" aria-label="${p.name.replace(/"/g, '')}"></button>`).join('');
 
@@ -28,6 +29,7 @@ export function createRail({ style, colour, onOpen }) {
     current = i;
     const p = PRODUCTS[i];
     document.documentElement.style.setProperty('--accent', p.ink);
+    section.style.setProperty('--wall', p.wall);
     $('#railCode').textContent = `${p.code} · ${i + 1} of ${count}`;
     $('#railName').textContent = p.name;
     $('#railLine').textContent = p.line;
@@ -36,7 +38,7 @@ export function createRail({ style, colour, onOpen }) {
     ticks.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     $('#railPrev').disabled = i === 0;
     $('#railNext').disabled = i === count - 1;
-    if (flatImg) { flatImg.src = shot(p.id, styleId, colourId); flatImg.alt = `${p.name} on the ${STYLES[styleId].label}`; }
+    if (flatImg) { flatImg.src = shot(p.id, styleId, colourFor(p.id, colourId)); flatImg.alt = `${p.name} on the ${STYLES[styleId].label}`; }
   }
 
   $('#railPrev').onclick = () => go(Math.round(target) - 1);
@@ -47,7 +49,7 @@ export function createRail({ style, colour, onOpen }) {
     if (e.key === 'ArrowRight') go(Math.round(target) + 1);
     if (e.key === 'Enter') onOpen(PRODUCTS[current].id);
   });
-  label(3);
+  label(2);
 
   const shirts = [];
   try {
@@ -67,7 +69,7 @@ export function createRail({ style, colour, onOpen }) {
     stage.scene.add(bar);
 
     PRODUCTS.forEach((p, i) => {
-      const shirt = new Shirt(styleId, colourOf(colourId).hex, 0.036);
+      const shirt = new Shirt(styleId, hexFor(p), 0.036);
       const pivot = new T.Group(); // hangs from the rail, so it swings from there
       pivot.position.y = RAIL_Y;
       shirt.group.position.y = -RAIL_Y;
@@ -87,18 +89,18 @@ export function createRail({ style, colour, onOpen }) {
     flatImg = document.createElement('img');
     $('.rail-stage').append(flatImg);
     current = -1;
-    label(3);
+    label(2);
     flatImg.onclick = () => onOpen(PRODUCTS[current].id);
   }
 
   /* Shirt colour and matching prints change in one go, once the artwork is in. */
   async function dye() {
     const colour = colourId, ticket = ++wanted;
-    const images = await Promise.all(PRODUCTS.map((p) => loadImage(art(p.id, colour)).catch(() => null)));
+    const images = await Promise.all(PRODUCTS.map((p) => loadImage(art(p.id, colourFor(p.id, colour))).catch(() => null)));
     if (ticket !== wanted) return;
     shirts.forEach((s, i) => {
-      s.shirt.setColour(colourOf(colour).hex);
-      if (images[i]) s.shirt.setPrint('front', { image: images[i], width: PRODUCTS[i].width });
+      s.shirt.setColour(hexFor(PRODUCTS[i]));
+      if (images[i]) s.shirt.setPrint('back', { image: images[i], width: PRODUCTS[i].width });
     });
   }
 
@@ -125,7 +127,8 @@ export function createRail({ style, colour, onOpen }) {
       s.speed += (-22 * s.swing - 3.2 * s.speed + Math.max(-6, Math.min(6, velocity)) * 0.9) * dt;
       s.swing += s.speed * dt;
       s.pivot.rotation.z = still ? 0 : s.swing * 0.35;
-      s.pivot.rotation.y = -sign * e * 1.24 + (still ? 0 : (1 - e) * Math.sin(time * 0.8) * 0.13 + s.swing * 0.2);
+      s.pivot.rotation.y = Math.PI - sign * e * 1.24 + // backs out: that is where the print is
+         (still ? 0 : (1 - e) * Math.sin(time * 0.8) * 0.13 + s.swing * 0.2);
       s.pivot.visible = Math.abs(d) < 7.5;
     });
   }

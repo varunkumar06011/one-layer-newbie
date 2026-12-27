@@ -13,7 +13,7 @@ const FONTS = {
 };
 
 const blank = () => ({ source: null, from: null, knock: false, text: '', font: 'wide', ink: 'auto', scale: 1, y: 0 });
-const state = { style: 'oversized', colour: 'white', side: 'front', size: null, front: blank(), back: blank() };
+const state = { style: 'oversized', colour: 'lavender', side: 'back', size: null, front: blank(), back: blank() };
 
 const hex = () => colourOf(state.colour).hex;
 const isDark = () => Boolean(colourOf(state.colour).dark);
@@ -118,6 +118,7 @@ export function createStudio() {
     });
     stage.scene.add(shirt.group);
     spin = spinner(canvas, shirt, { sway: false });
+    spin.yaw = spin.target = Math.PI;
   } catch (err) {
     console.warn('3D unavailable', err);
     canvas.insertAdjacentHTML('afterend', '<p class="empty">The 3D preview needs WebGL, which this browser has turned off. Send us your design on WhatsApp instead.</p>');
@@ -139,15 +140,17 @@ export function createStudio() {
   });
   price();
 
+  const paint = () => {
+    shirt.setColour(hex());
+    $('#stColourName').textContent = colourOf(state.colour).label;
+    $$('#stPicks img').forEach((img) => { img.src = art(img.parentElement.dataset.id, state.colour); });
+    $('#stPicks').style.setProperty('--tee', hex());
+  };
   swatches($('#stColours'), state.colour, (v) => {
     state.colour = v;
-    shirt.setColour(hex());
-    $('#stColourName').textContent = colourOf(v).label;
-    $$('#stPicks img').forEach((img) => { img.src = art(img.parentElement.dataset.id, v); });
-    $('#stPicks').style.setProperty('--tee', hex());
+    paint();
     redrawAll();
   });
-  $('#stColourName').textContent = colourOf(state.colour).label;
 
   const sideButtons = () => {
     $$('#stSide button').forEach((b) => {
@@ -156,7 +159,7 @@ export function createStudio() {
     });
   };
 
-  const setSide = toggles($('#stSide'), [{ value: 'front', label: 'Front' }, { value: 'back', label: 'Back' }], 'front', (v) => {
+  const setSide = toggles($('#stSide'), [{ value: 'back', label: 'Back' }, { value: 'front', label: 'Front' }], 'back', (v) => {
     state.side = v;
     spin?.face(v);
     sync();
@@ -172,7 +175,8 @@ export function createStudio() {
     redraw();
   });
 
-  $('#stPicks').innerHTML = PRODUCTS.map((p) => `<button type="button" data-id="${p.id}" aria-label="Use ${esc(p.name)}" aria-pressed="false"><img src="${art(p.id)}" alt="" loading="lazy"></button>`).join('');
+  $('#stPicks').innerHTML = PRODUCTS.map((p) => `<button type="button" data-id="${p.id}" aria-label="Use ${esc(p.name)}" aria-pressed="false"><img alt="" loading="lazy"></button>`).join('');
+  paint();
 
   function sync() {
     const s = state[state.side];

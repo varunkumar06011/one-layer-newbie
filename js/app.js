@@ -1,5 +1,5 @@
 import { PRODUCTS, STYLES, SIZES, SHOP, COLOURS } from './catalog.js';
-import { $, $$, esc, rupees, waLink, shot, art, colourOf, swatches, toggles, styleOptions, sizeOptions, stepper, toast } from './util.js';
+import { $, $$, esc, rupees, waLink, shot, art, colourOf, colourFor, swatches, toggles, styleOptions, sizeOptions, stepper, toast } from './util.js';
 import { bag, describe } from './store.js';
 import { Shirt, createStage, frame, spinner, loadImage } from './shirt3d.js';
 import { makePhoto } from './photo.js';
@@ -7,7 +7,7 @@ import { createRail } from './rail.js';
 import { createStudio } from './studio.js';
 import { orderId, orderMessage, orderSlip } from './order.js';
 
-const prefs = { style: 'oversized', colour: 'white', filter: 'all' };
+const prefs = { style: 'oversized', colour: 'mix', filter: 'all' };
 
 $$('[data-phone]').forEach((el) => { el.textContent = SHOP.phoneLabel; });
 $$('[data-wa]').forEach((el) => { el.href = waLink(el.dataset.wa); });
@@ -22,11 +22,10 @@ function setStyle(v) {
   rail?.setStyle(v);
   renderGrid();
 }
-const colourSwitches = $$('[data-colour-switch]').map((host) => swatches(host, prefs.colour, (v) => setColour(v)));
+const colourSwitches = $$('[data-colour-switch]').map((host) => swatches(host, prefs.colour, (v) => setColour(v), { mix: true }));
 function setColour(v) {
   prefs.colour = v;
   colourSwitches.forEach((set) => set(v));
-  $$('[data-colour-name]').forEach((el) => { el.textContent = colourOf(v).label; });
   rail?.setColour(v);
   renderGrid();
 }
@@ -41,42 +40,45 @@ const FILTERS = [
 toggles($('#filters'), FILTERS, prefs.filter, (v) => { prefs.filter = v; renderGrid(); });
 
 function renderGrid() {
-  const style = STYLES[prefs.style], colour = colourOf(prefs.colour);
-  $('#grid').innerHTML = PRODUCTS.filter(FILTERS.find((f) => f.value === prefs.filter).test).map((p) => `
+  const style = STYLES[prefs.style];
+  $('#grid').innerHTML = PRODUCTS.filter(FILTERS.find((f) => f.value === prefs.filter).test).map((p) => {
+    const colour = colourOf(colourFor(p.id, prefs.colour));
+    return `
     <li class="item" style="--ink-tone:${p.ink}">
       <a href="#/p/${p.id}">
-        <div class="pic"><img src="${shot(p.id, style.id, colour.id)}" alt="${esc(p.name)} print on a ${colour.label.toLowerCase()} ${esc(style.label)}" loading="lazy" width="640" height="720"></div>
+        <div class="pic"><img src="${shot(p.id, style.id, colour.id)}" alt="${esc(p.name)} back print on a ${colour.label.toLowerCase()} ${esc(style.label)}" loading="lazy" width="640" height="720"></div>
         <div class="meta"><span class="code">${p.code}</span><h3>${esc(p.name)}</h3><span class="rupee">${rupees(style.price)}</span></div>
       </a>
       <span class="quick-label">Quick add · pick size</span>
       <div class="quick" data-id="${p.id}">${sizeOptions.map((s) => `<button type="button" data-size="${s.value}" aria-label="Add ${esc(p.name)} size ${s.value}">${s.value}</button>`).join('')}</div>
-    </li>`).join('');
+    </li>`;
+  }).join('');
 }
 $('#grid').addEventListener('click', (e) => {
   const b = e.target.closest('.quick button');
   if (!b) return;
   const id = b.parentElement.dataset.id;
-  addReady(id, prefs.style, 'front', b.dataset.size, 1);
+  addReady(id, prefs.style, 'back', b.dataset.size, 1);
   b.classList.add('done');
   setTimeout(() => b.classList.remove('done'), 700);
 });
 
 async function addReady(id, style, side, size, qty) {
   const p = PRODUCTS.find((x) => x.id === id);
-  const colour = colourOf(prefs.colour);
-  let thumb = shot(id, style, colour.id);
-  if (side === 'back') {
+  const colour = colourOf(colourFor(id, prefs.colour));
+  let thumb = shot(id, style, colour.id); // product photos show the back
+  if (side === 'front') {
     try {
       const image = await loadImage(art(id, colour.id));
-      thumb = makePhoto({ style, colour: colour.hex, prints: { back: { image, width: p.width } } });
-    } catch { /* keep the front photo */ }
+      thumb = makePhoto({ style, colour: colour.hex, prints: { front: { image, width: p.width } } });
+    } catch { /* keep the back photo */ }
   }
   bag.add({ id, style, colour: colour.id, side, size, qty, thumb });
   toast(`Added: ${p.name}, ${colour.label}, ${size}`);
 }
 
 /* ---------- product page ---------- */
-const pdp = { id: null, style: 'oversized', side: 'front', size: null, ready: false };
+const pdp = { id: null, style: 'oversized', side: 'back', size: null, ready: false };
 
 function setupProduct() {
   pdp.ready = true;
@@ -102,9 +104,9 @@ function setupProduct() {
     setStyle(v);
     refreshProduct();
   });
-  // the colour swatches here are part of the shared set; this adds the preview update
-  $('#pdpColours').addEventListener('click', (e) => { if (e.target.closest('button')) refreshProduct(); });
-  pdp.setSide = toggles($('#pdpSide'), [{ value: 'front', label: 'Front' }, { value: 'back', label: 'Back' }], 'front', (v) => {
+  // no "mix" here: this page always shows one tee
+  pdp.setColour = swatches($('#pdpColours'), colourFor(pdp.id, prefs.colour), (v) => { setColour(v); refreshProduct(); });
+  pdp.setSide = toggles($('#pdpSide'), [{ value: 'back', label: 'Back' }, { value: 'front', label: 'Front' }], 'back', (v) => {
     pdp.side = v;
     printProduct();
     pdp.spin?.face(v);
@@ -127,10 +129,10 @@ function setupProduct() {
 }
 
 async function printProduct() {
-  const id = pdp.id, colour = prefs.colour, p = PRODUCTS.find((x) => x.id === id);
+  const id = pdp.id, colour = colourFor(id, prefs.colour), p = PRODUCTS.find((x) => x.id === id);
   if (!pdp.stage) return;
   const image = await loadImage(art(id, colour));
-  if (pdp.id !== id || prefs.colour !== colour) return;
+  if (pdp.id !== id || colourFor(id, prefs.colour) !== colour) return;
   // shirt and print change together, so black ink never sits on a black tee
   pdp.shirt.setColour(colourOf(colour).hex);
   pdp.shirt.setPrint('front', pdp.side === 'front' ? { image, width: p.width } : null);
@@ -139,7 +141,9 @@ async function printProduct() {
 
 function refreshProduct() {
   const p = PRODUCTS.find((x) => x.id === pdp.id);
-  const style = STYLES[pdp.style], colour = colourOf(prefs.colour);
+  const style = STYLES[pdp.style], colour = colourOf(colourFor(p.id, prefs.colour));
+  pdp.setColour(colour.id);
+  $$('[data-colour-name]').forEach((el) => { el.textContent = colour.label; });
   $('#pdpPrice').innerHTML = `${rupees(style.price)}<small>each · ${esc(style.label)}</small>`;
   $('#pdpFallback').src = shot(p.id, pdp.style, colour.id);
   $('#pdpFallback').alt = `${p.name} on the ${colour.label.toLowerCase()} ${style.label}`;
@@ -148,7 +152,7 @@ function refreshProduct() {
   $('#pdpArtCard').style.background = colour.hex;
   $('#pdpArtCard').classList.toggle('on-dark', Boolean(colour.dark));
   $('#pdpMore').innerHTML = PRODUCTS.filter((x) => x.id !== p.id).map((x) => `
-    <li><a href="#/p/${x.id}"><img src="${shot(x.id, pdp.style, colour.id)}" alt="" loading="lazy" width="640" height="720"><span>${esc(x.name)}</span></a></li>`).join('');
+    <li><a href="#/p/${x.id}"><img src="${shot(x.id, pdp.style, colourFor(x.id, prefs.colour))}" alt="" loading="lazy" width="640" height="720"><span>${esc(x.name)}</span></a></li>`).join('');
   pdp.shirt?.setStyle(pdp.style);
   printProduct();
   $('#sizeHelp').href = waLink(`Hi One Layer, please help me pick a size for "${p.name}" (${style.label}).`);
@@ -156,13 +160,15 @@ function refreshProduct() {
 
 function showProduct(id) {
   const p = PRODUCTS.find((x) => x.id === id);
+  const fresh = pdp.id !== id;
+  pdp.id = id;
   if (!pdp.ready) setupProduct();
-  if (pdp.id !== id) {
-    pdp.id = id;
-    pdp.side = 'front';
-    pdp.setSide('front');
+  if (fresh) {
+    pdp.side = 'back';
+    pdp.setSide('back');
     pdp.qty.set(1);
-    if (pdp.spin) { pdp.spin.yaw = -0.9; pdp.spin.target = 0; }
+    // opens with a turn from the front round to the printed back
+    if (pdp.spin) { pdp.spin.yaw = 0.3; pdp.spin.target = Math.PI; }
   }
   pdp.style = prefs.style;
   pdp.setStyle(pdp.style);
