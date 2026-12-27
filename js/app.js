@@ -1,4 +1,4 @@
-import { PRODUCTS, STYLES, SIZES, SHOP, COLOURS, MODELS } from './catalog.js';
+import { PRODUCTS, STYLES, SIZES, SHOP, COLOURS, MODELS, REVIEWS } from './catalog.js';
 import { $, $$, esc, rupees, waLink, shot, cardShot, modelShot, art, colourOf, colourFor, swatches, toggles, styleOptions, sizeOptions, stepper, toast } from './util.js';
 import { bag, describe } from './store.js';
 import { Shirt, createStage, frame, spinner, loadImage } from './shirt3d.js';
@@ -75,6 +75,22 @@ async function addReady(id, style, side, size, qty) {
   }
   bag.add({ id, style, colour: colour.id, side, size, qty, thumb });
   toast(`Added: ${p.name}, ${colour.label}, ${size}`);
+}
+
+/* ---------- reviews ---------- */
+function renderReviews(host, design) {
+  const list = REVIEWS.filter((r) => !design || r.design === design);
+  const product = PRODUCTS.find((p) => p.id === design);
+  const ask = `Hi One Layer, here is my review / నా రివ్యూ\nName / పేరు: \nDesign / డిజైన్: ${product?.name || ''}\nReview: \nYou can show this on your website.`;
+  $('.quotes', host).innerHTML = list.map((r) => {
+    const worn = PRODUCTS.find((p) => p.id === r.design);
+    return `<li>
+      <p>${esc(r.text)}</p>${r.telugu ? `<p lang="te">${esc(r.telugu)}</p>` : ''}
+      <b>${esc(r.name)}</b><span>${[worn && esc(worn.name), r.friend && 'Friend of MVS'].filter(Boolean).join(' · ')}</span>
+    </li>`;
+  }).join('');
+  $('.no-reviews', host).hidden = list.length > 0;
+  $('.btn', host).href = waLink(ask);
 }
 
 /* ---------- product page ---------- */
@@ -162,6 +178,7 @@ function refreshProduct() {
     <li><a href="#/p/${x.id}"><img src="${cardShot(x.id, pdp.style, colourFor(x.id, prefs.colour))}" alt="" loading="lazy" width="640" height="720"><span>${esc(x.name)}</span></a></li>`).join('');
   pdp.shirt?.setStyle(pdp.style);
   printProduct();
+  renderReviews($('#pdpReviews'), p.id);
   $('#sizeHelp').href = waLink(`Hi One Layer, please help me pick a size for "${p.name}" (${style.label}).`);
 }
 
@@ -344,7 +361,8 @@ function route() {
   if (view === 'home') {
     if (!rail) rail = createRail({ style: prefs.style, colour: prefs.colour, onOpen: (pid) => { location.hash = `#/p/${pid}`; } });
     renderGrid();
-    const anchor = ['shop', 'how', 'about'].includes(page) && document.getElementById(page);
+    renderReviews($('#reviews'));
+    const anchor = ['shop', 'reviews', 'how', 'about'].includes(page) && document.getElementById(page);
     if (anchor) requestAnimationFrame(() => anchor.scrollIntoView());
     else window.scrollTo(0, 0);
   } else {

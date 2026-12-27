@@ -14,6 +14,11 @@ export const SHOP = {
 export const MODELS = ['man', 'woman'];
 export const modelFor = (id) => MODELS[PRODUCTS.findIndex((p) => p.id === id) % MODELS.length];
 
+/* Only the real words of people who have worn the tee and agreed to be shown here.
+ * { name: '', text: '', telugu: '', design: 'reverie', friend: true }
+ * `telugu` and `design` are optional. Set `friend: true` for friends of the crew. */
+export const REVIEWS = [];
+
 export const SIZES = ['M', 'L', 'XL', 'XXL'];
 
 export const STYLES = {

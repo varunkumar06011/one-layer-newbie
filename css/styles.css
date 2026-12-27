@@ -180,6 +180,15 @@ legend a, legend small { float: right; letter-spacing: 0; text-transform: none; 
 .artcard img { max-height: 260px; margin: auto; }
 .artcard figcaption { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .12em; margin-top: 12px; color: var(--soft); }
 
+.reviews { padding: clamp(36px, 6vw, 70px) var(--pad); border-top: 1.5px solid var(--rule); }
+.reviews h2 { font-size: clamp(26px, 4vw, 48px); margin-bottom: 18px; }
+.reviews h2 span { font-size: .55em; color: var(--soft); margin-left: 8px; }
+.quotes { list-style: none; margin: 0 0 20px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+.quotes:empty { display: none; }
+.quotes li { background: var(--sheet); border: 1.5px solid var(--hair); padding: 18px; }
+.quotes b { display: block; text-transform: uppercase; font-stretch: 115%; }
+.quotes span { font: 11px var(--mono); color: var(--soft); }
+.no-reviews { max-width: 46ch; color: var(--soft); }
 .more h2 { font-size: clamp(26px, 4vw, 48px); margin-bottom: 20px; }
 .more { border-top: 1.5px solid var(--rule); }
 .strip { list-style: none; margin: 0; padding: 0 0 12px; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }

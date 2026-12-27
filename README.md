@@ -36,6 +36,10 @@ npm run photos
 
 They are mock-ups on a regular-fit tee, not photos of One Layer's own tees. When you have real photos of your tees being worn, use those instead.
 
+## Reviews
+
+Reviews show below the T-shirts and on each product page. Add them to `REVIEWS` in `js/catalog.js`, using only what a real wearer actually said and agreed to have shown. Mark friends of the crew with `friend: true` so shoppers can see that.
+
 ## Run on your computer
 
 ```bash
