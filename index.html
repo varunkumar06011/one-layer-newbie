@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>One Layer — T-shirts off the rail, or made your way</title>
+  <meta name="description" content="Printed oversized tees (₹250) and collar T-shirts (₹350) in M to XXL. Ready designs or your own artwork. Order on WhatsApp.">
+  <meta name="theme-color" content="#ece9e1">
+  <meta property="og:title" content="One Layer">
+  <meta property="og:description" content="Ready designs and custom tees. Order on WhatsApp.">
+  <link rel="icon" href="assets/brand/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="#/" aria-label="One Layer home"><img src="assets/brand/logo.png" alt="One Layer" width="982" height="105"></a>
+    <nav aria-label="Main">
+      <a href="#/shop">Shop</a>
+      <a href="#/studio">Custom</a>
+      <a class="wide" href="#/about">About</a>
+      <button type="button" class="bagbtn" id="bagOpen" aria-haspopup="dialog">Bag <b id="bagCount">0</b></button>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- HOME -->
+    <div class="view" data-view="home">
+      <section class="rail" aria-label="Designs on the rail">
+        <div class="rail-head">
+          <h1>Pick one off the rail.<br><em>Or bring your own.</em></h1>
+          <div class="seg" data-style-switch aria-label="T-shirt style"></div>
+        </div>
+        <div class="rail-stage">
+          <canvas id="railCanvas" tabindex="0" aria-label="3D clothing rail. Use left and right arrow keys to browse, Enter to open."></canvas>
+          <p class="rail-hint">swipe the rail · tap a tee</p>
+        </div>
+        <div class="rail-foot">
+          <div class="rail-info" aria-live="polite">
+            <span class="code" id="railCode"></span>
+            <h2 id="railName"></h2>
+            <p id="railLine"></p>
+          </div>
+          <div class="rail-nav">
+            <button type="button" class="arrow" id="railPrev" aria-label="Previous design">&larr;</button>
+            <div class="ticks" id="railTicks"></div>
+            <button type="button" class="arrow" id="railNext" aria-label="Next design">&rarr;</button>
+          </div>
+          <a class="btn solid" id="railOpen" href="#/">Wear this <span id="railPrice"></span></a>
+        </div>
+      </section>
+
+      <section class="shop" id="shop">
+        <div class="sec-head">
+          <h2>The drop</h2>
+          <p>Ready to order. Every design goes on either tee, in M, L, XL and XXL.</p>
+        </div>
+        <div class="controls">
+          <div class="filters" id="filters" role="group" aria-label="Filter designs"></div>
+          <div class="seg" data-style-switch aria-label="T-shirt style"></div>
+        </div>
+        <ul class="grid" id="grid"></ul>
+      </section>
+
+      <section class="yours">
+        <div class="yours-copy">
+          <h2>Your art.<br>Your words.<br>One layer.</h2>
+          <p>Upload a picture, type a line, choose the colour and see it on the tee in 3D before you order. Same price as the ready pieces.</p>
+          <a class="btn light" href="#/studio">Open the custom studio</a>
+        </div>
+        <div class="yours-art" aria-hidden="true">
+          <img src="assets/shots/blank-oversized.webp" alt="" loading="lazy" width="640" height="720">
+          <img src="assets/shots/blank-collar.webp" alt="" loading="lazy" width="640" height="720">
+        </div>
+      </section>
+
+      <section class="how" id="how">
+        <div class="sec-head">
+          <h2>How ordering works</h2>
+          <p>No payment on this site. You order in a WhatsApp chat with us.</p>
+        </div>
+        <ol>
+          <li><b>1</b><h3>Fill your bag</h3><p>Ready designs, custom ones, or both. Choose tee, size and quantity.</p></li>
+          <li><b>2</b><h3>Get your order slip</h3><p>Add your name and address. The site makes one photo showing every tee, size and quantity.</p></li>
+          <li><b>3</b><h3>Send it on WhatsApp</h3><p>The message opens ready-typed to <span data-phone></span>. Attach the slip and we confirm the rest in chat.</p></li>
+        </ol>
+      </section>
+
+      <section class="about" id="about">
+        <p class="about-crew" aria-hidden="true">MVS</p>
+        <div>
+          <h2>Friends from the corner.</h2>
+          <p>One Layer is made by <strong>MVS</strong>: friends from the corner. Take a design off our rail, or hand us yours and we will put it on a tee.</p>
+          <p>Every order is a chat with us, not a faceless checkout.</p>
+          <a class="btn" data-wa="Hi One Layer, I have a question." target="_blank" rel="noopener">Say hello on WhatsApp</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- PRODUCT -->
+    <div class="view" data-view="product" hidden>
+      <div class="split">
+        <div class="stage">
+          <canvas id="pdpCanvas" aria-label="3D preview. Drag to turn the T-shirt."></canvas>
+          <img id="pdpFallback" alt="" hidden>
+          <div class="stage-tools">
+            <button type="button" data-face="front">Front</button>
+            <button type="button" data-face="back">Back</button>
+            <span>drag to turn</span>
+          </div>
+        </div>
+        <div class="panel">
+          <a class="back" href="#/shop">&larr; All designs</a>
+          <span class="code" id="pdpCode"></span>
+          <h1 id="pdpName"></h1>
+          <p id="pdpLine" class="lede"></p>
+          <p class="price" id="pdpPrice"></p>
+
+          <fieldset><legend>Tee</legend><div class="seg wide-seg" id="pdpStyle"></div></fieldset>
+          <fieldset><legend>Print on</legend><div class="seg" id="pdpSide"></div></fieldset>
+          <fieldset><legend>Size <a id="sizeHelp" target="_blank" rel="noopener">Need help with size?</a></legend><div class="sizes" id="pdpSizes"></div></fieldset>
+          <p class="error" id="pdpError" role="alert" hidden>Choose a size first.</p>
+          <fieldset><legend>Quantity</legend><div class="stepper" id="pdpQty"></div></fieldset>
+          <div class="buy">
+            <button type="button" class="btn" id="pdpAdd">Add to bag</button>
+            <button type="button" class="btn solid" id="pdpNow">Order now</button>
+          </div>
+          <p class="fine">Colour: white. No online payment; you confirm the order on WhatsApp.</p>
+          <figure class="artcard"><img id="pdpArt" alt=""><figcaption>The artwork, flat</figcaption></figure>
+        </div>
+      </div>
+      <section class="more"><h2>Also on the rail</h2><ul class="strip" id="pdpMore"></ul></section>
+    </div>
+
+    <!-- STUDIO -->
+    <div class="view" data-view="studio" hidden>
+      <div class="split">
+        <div class="stage">
+          <canvas id="studioCanvas" aria-label="3D preview of your custom T-shirt. Drag to turn."></canvas>
+          <div class="stage-tools">
+            <button type="button" data-face="front">Front</button>
+            <button type="button" data-face="back">Back</button>
+            <span>drag to turn</span>
+          </div>
+        </div>
+        <div class="panel">
+          <span class="code">CUSTOM</span>
+          <h1>Make yours</h1>
+          <p class="price" id="stPrice"></p>
+
+          <fieldset><legend>Tee</legend><div class="seg wide-seg" id="stStyle"></div></fieldset>
+          <fieldset><legend>Colour <small id="stColourName"></small></legend><div class="swatches" id="stColours"></div></fieldset>
+
+          <div class="printbox">
+            <div class="tabs" id="stSide" role="group" aria-label="Which side to design"></div>
+            <fieldset>
+              <legend>Picture</legend>
+              <label class="upload"><input type="file" id="stFile" accept="image/png,image/jpeg,image/webp"><span>Upload your picture</span></label>
+              <p class="fine" id="stFileNote">PNG, JPG or WEBP. Bigger files print sharper.</p>
+              <p class="fine">or start from one of ours</p>
+              <div class="picks" id="stPicks"></div>
+              <label class="check"><input type="checkbox" id="stKnock"> Remove white background</label>
+            </fieldset>
+            <fieldset>
+              <legend>Words</legend>
+              <input type="text" id="stText" maxlength="32" placeholder="Type a line, e.g. CORNER CREW" aria-label="Text to print">
+              <div class="seg" id="stFont"></div>
+            </fieldset>
+            <fieldset><legend>Ink</legend><div class="seg" id="stInk"></div></fieldset>
+            <fieldset class="sliders">
+              <label>Print size <input type="range" id="stScale" min="0.45" max="1.4" step="0.01" value="1"></label>
+              <label>Move up / down <input type="range" id="stY" min="-0.7" max="0.2" step="0.01" value="0"></label>
+            </fieldset>
+            <button type="button" class="link" id="stClear">Clear this side</button>
+          </div>
+
+          <fieldset><legend>Size <a id="stSizeHelp" target="_blank" rel="noopener">Need help with size?</a></legend><div class="sizes" id="stSizes"></div></fieldset>
+          <fieldset><legend>Quantity</legend><div class="stepper" id="stQty"></div></fieldset>
+          <p class="error" id="stError" role="alert" hidden></p>
+          <div class="buy"><button type="button" class="btn solid" id="stAdd">Add my design to bag</button></div>
+          <p class="fine">The preview is a guide. Final print size and colour are confirmed with you on WhatsApp.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKOUT -->
+    <div class="view" data-view="checkout" hidden>
+      <div class="checkout">
+        <div id="coEmpty" hidden>
+          <h1>Your bag is empty</h1>
+          <a class="btn solid" href="#/shop">See the designs</a>
+        </div>
+        <div id="coForm">
+          <h1>Where does it go?</h1>
+          <form id="orderForm" novalidate>
+            <label>Name<input name="name" autocomplete="name" required></label>
+            <label>Phone<input name="phone" inputmode="numeric" autocomplete="tel" required></label>
+            <label class="full">Address<textarea name="address" rows="3" autocomplete="street-address" required></textarea></label>
+            <label>City / town<input name="city" autocomplete="address-level2" required></label>
+            <label>PIN code<input name="pin" inputmode="numeric" maxlength="6" autocomplete="postal-code" required></label>
+            <label class="full">Note (optional)<input name="note" maxlength="140"></label>
+            <p class="error full" id="coError" role="alert" hidden></p>
+            <button type="submit" class="btn solid full">Make my order slip</button>
+            <p class="fine full">These details stay on this device until you send them to us on WhatsApp.</p>
+          </form>
+          <aside><h2>Your bag</h2><ul class="lines" id="coLines"></ul><p class="total">Total <b id="coTotal"></b></p></aside>
+        </div>
+        <div id="coSend" hidden>
+          <div class="slip"><img id="slipImg" alt="Order slip with your T-shirts, sizes and quantities"></div>
+          <div class="send">
+            <h1>Send your order</h1>
+            <p id="slipId" class="code"></p>
+            <ol>
+              <li>
+                <h2>Save your order photo</h2>
+                <p>WhatsApp does not let a website attach a picture by itself, so save it first.</p>
+                <a class="btn" id="slipSave">Save photo</a>
+                <p class="fine">Button not working? Press and hold the order picture and save it.</p>
+              </li>
+              <li>
+                <h2>Send it to us</h2>
+                <p>The chat with <span data-phone></span> opens with your order typed. Press send, then attach the saved photo.</p>
+                <a class="btn wa" id="slipWa" target="_blank" rel="noopener">Open WhatsApp</a>
+              </li>
+            </ol>
+            <div id="slipShareBox" hidden>
+              <p>On this phone you can also share the photo and details together. Pick the <span data-phone></span> chat.</p>
+              <button type="button" class="btn" id="slipShare">Share photo + details</button>
+            </div>
+            <p class="notice" id="slipArtNote" hidden>You uploaded your own picture: please attach the original file in the chat too, so we print it sharp.</p>
+            <div class="after">
+              <button type="button" class="link" id="slipEdit">Change details</button>
+              <button type="button" class="link" id="slipDone">I have sent it, empty my bag</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <img src="assets/brand/logo.png" alt="One Layer" width="982" height="105">
+    <p id="footPrices"></p>
+    <p><a data-wa="Hi One Layer!" target="_blank" rel="noopener">WhatsApp <span data-phone></span></a> · <a href="https://instagram.com/onelayer000" target="_blank" rel="noopener">Instagram @onelayer000</a></p>
+    <p class="fine">By MVS, friends from the corner.</p>
+  </footer>
+
+  <dialog class="bag" id="bag" aria-label="Your bag">
+    <div class="bag-head"><h2>Your bag</h2><button type="button" id="bagClose" aria-label="Close bag">&times;</button></div>
+    <ul class="lines" id="bagLines"></ul>
+    <div class="bag-foot">
+      <p class="total">Total <b id="bagTotal"></b></p>
+      <a class="btn solid" id="bagCheckout" href="#/checkout">Checkout on WhatsApp</a>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <noscript><p class="noscript">Please turn on JavaScript to browse the shop, or message us on WhatsApp: 93917 98370.</p></noscript>
+</body>
+</html>

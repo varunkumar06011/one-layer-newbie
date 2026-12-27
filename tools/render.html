@@ -1,0 +1,38 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>body{margin:0;background:#e6e3da}canvas{width:800px;height:900px;display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+  import { Shirt, createStage, frame, loadImage } from '../js/shirt3d.js';
+  import { PRODUCTS } from '../js/catalog.js';
+
+  const shirt = new Shirt('oversized');
+  const stage = createStage(document.getElementById('c'), {
+    preserve: true,
+    fit: (cam, aspect) => frame(cam, aspect, 3.55, 3.2, -0.02),
+  });
+  stage.scene.add(shirt.group);
+
+  // id = null gives a blank tee
+  window.shoot = async (id, style, yaw = 0, side = 'front') => {
+    const p = PRODUCTS.find((x) => x.id === id);
+    shirt.setStyle(style);
+    shirt.setPrint('front', null);
+    shirt.setPrint('back', null);
+    if (p) shirt.setPrint(side, { image: await loadImage(`../assets/art/${id}.webp`), width: p.width });
+    shirt.group.rotation.y = yaw;
+    stage.render();
+    return window.encode('image/webp', 0.86);
+  };
+  // re-encode the last frame at card size
+  window.encode = (type, quality, background) => {
+    const out = document.createElement('canvas');
+    out.width = 640;
+    out.height = 720;
+    const g = out.getContext('2d');
+    if (background) { g.fillStyle = background; g.fillRect(0, 0, 640, 720); }
+    g.drawImage(stage.renderer.domElement, 0, 0, 640, 720);
+    return out.toDataURL(type, quality);
+  };
+  window.ready = true;
+</script>
