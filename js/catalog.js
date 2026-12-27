@@ -11,7 +11,7 @@ export const SHOP = {
 };
 
 /* Who wears a design in its shop picture. Pictures are made by tools/models.py. */
-export const MODELS = ['man', 'woman'];
+export const MODELS = ['curly', 'classic'];
 export const modelFor = (id) => MODELS[PRODUCTS.findIndex((p) => p.id === id) % MODELS.length];
 
 /* Only the real words of people who have worn the tee and agreed to be shown here.
@@ -64,7 +64,7 @@ export const PRODUCTS = [
   },
   {
     id: 'lone-wolf', code: 'OL-04', name: 'Lone Wolf', ink: '#111114', width: 0.96,
-    colour: 'lavender', wall: '#ff8a70',
+    colour: 'beige', wall: '#ff8a70',
     line: 'Walk alone, stand tall. A ronin in brush-heavy black.',
     tones: { black: 'dark', blue: 'dark' },
     tags: ['samurai', 'mono'],
@@ -85,7 +85,7 @@ export const PRODUCTS = [
   },
   {
     id: 'twenty-six', code: 'OL-07', name: 'Beyond Ordinary 26', ink: '#000000', width: 1.08,
-    colour: 'lavender', wall: '#8fe0a0',
+    colour: 'black', wall: '#8fe0a0',
     line: 'Est. 2026. Cracked varsity numerals pinned by an eight-point star.',
     tones: { black: 'dark', blue: 'dark' },
     tags: ['varsity', 'mono', 'type'],

@@ -21,8 +21,8 @@ const CUTS = {
 
 /* Where prints may go: top edge and scale for each style and side. */
 export const PRINT_AREA = {
-  oversized: { front: { top: 0.8, scale: 1 }, back: { top: 0.92, scale: 1.08 } },
-  collar: { front: { top: 0.42, scale: 0.72 }, back: { top: 0.9, scale: 0.9 } },
+  oversized: { front: { top: 0.8, scale: 1 }, back: { top: 0.92, scale: 1.08, box: [1.42, 1.62] } },
+  collar: { front: { top: 0.42, scale: 0.72 }, back: { top: 0.88, scale: 0.9, box: [1.12, 1.46] } },
 };
 const MAX_PRINT_HEIGHT = 1.62;
 
@@ -455,11 +455,14 @@ export class Shirt {
     const { depth } = garment(this.style, this.step);
     const area = PRINT_AREA[this.style][side];
     const aspect = print.image.width / print.image.height;
-    let w = print.width * area.scale * (print.scale || 1);
+    // back prints fill a box whatever the design; front prints keep their own width
+    const k = print.scale || 1;
+    const hem = CUTS[this.style].hem;
+    let w = area.box ? Math.min(area.box[0] * k, hem[0] * 1.8) : print.width * area.scale * k;
     let h = w / aspect;
-    const maxH = MAX_PRINT_HEIGHT * area.scale;
+    const maxH = area.box ? area.box[1] * k : MAX_PRINT_HEIGHT * area.scale;
     if (h > maxH) { h = maxH; w = h * aspect; }
-    const top = area.top + (print.offsetY || 0);
+    const top = Math.max(area.top + (print.offsetY || 0), hem[1] + h + 0.06);
     const dir = side === 'front' ? 1 : -1;
     const N = 72;
     const pos = [], uv = [], index = [];

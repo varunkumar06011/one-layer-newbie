@@ -166,7 +166,7 @@ function refreshProduct() {
   $('#pdpWorn').hidden = pdp.style !== 'oversized' || pdp.side !== 'back';
   $$('#pdpWorn img').forEach((img, i) => {
     img.src = modelShot(p.id, MODELS[i], colour.id);
-    img.alt = `${p.name} on the back of a ${colour.label.toLowerCase()} tee worn by a ${MODELS[i]}`;
+    img.alt = `${p.name} on the back of a ${colour.label.toLowerCase()} tee worn by a model`;
   });
   $('#pdpFallback').src = shot(p.id, pdp.style, colour.id);
   $('#pdpFallback').alt = `${p.name} on the ${colour.label.toLowerCase()} ${style.label}`;

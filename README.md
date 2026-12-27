@@ -5,7 +5,7 @@ T-shirt shop by MVS, friends from the corner. Ready designs and custom pieces, w
 - Oversized tee ₹250, collar T-shirt ₹350, sizes M, L, XL, XXL
 - White, black, blue, lavender and beige, with prints that adjust to the shirt colour
 - Designs print on the back; a shopper can switch to the front on the product page or in the studio
-- Shop and product pages show each design on a man and a woman
+- Shop and product pages show each design on the back of a model in an oversized tee
 - 3D clothing rail on the home page, 3D preview on every product and in the custom studio
 - Orders go to WhatsApp **93917 98370** with a generated photo of the tees, sizes and quantities
 
@@ -29,12 +29,7 @@ npm run photos
 
 ## The pictures of people
 
-`tools/models.py` prints every design, in every colour, onto two photos from [Burst](https://www.shopify.com/stock-photos), Shopify's free photo library:
-
-- [Back of mens white shirt](https://www.shopify.com/stock-photos/photos/back-of-mens-white-shirt) by Matthew Henry (Creative Commons Zero)
-- [Simple t shirt back](https://www.shopify.com/stock-photos/photos/simple-t-shirt-back) by Shopify Partners (Burst licence: free for commercial use and editing)
-
-They are mock-ups on a regular-fit tee, not photos of One Layer's own tees. When you have real photos of your tees being worn, use those instead.
+`tools/models.py` prints every design, in every colour, onto the two back-view photos in `tools/source/models`. One Layer supplied them; the script wipes the print each one came with. The product page calls the results mock-ups. When you have real photos of your tees being worn, use those instead.
 
 ## Reviews
 
