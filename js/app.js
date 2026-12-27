@@ -1,5 +1,5 @@
-import { PRODUCTS, STYLES, SIZES, SHOP, COLOURS } from './catalog.js';
-import { $, $$, esc, rupees, waLink, shot, art, colourOf, colourFor, swatches, toggles, styleOptions, sizeOptions, stepper, toast } from './util.js';
+import { PRODUCTS, STYLES, SIZES, SHOP, COLOURS, MODELS } from './catalog.js';
+import { $, $$, esc, rupees, waLink, shot, cardShot, modelShot, art, colourOf, colourFor, swatches, toggles, styleOptions, sizeOptions, stepper, toast } from './util.js';
 import { bag, describe } from './store.js';
 import { Shirt, createStage, frame, spinner, loadImage } from './shirt3d.js';
 import { makePhoto } from './photo.js';
@@ -46,7 +46,7 @@ function renderGrid() {
     return `
     <li class="item" style="--ink-tone:${p.ink}">
       <a href="#/p/${p.id}">
-        <div class="pic"><img src="${shot(p.id, style.id, colour.id)}" alt="${esc(p.name)} back print on a ${colour.label.toLowerCase()} ${esc(style.label)}" loading="lazy" width="640" height="720"></div>
+        <div class="pic${style.id === 'oversized' ? ' worn' : ''}"><img src="${cardShot(p.id, style.id, colour.id)}" alt="${esc(p.name)} back print on a ${colour.label.toLowerCase()} ${esc(style.label)}" loading="lazy" width="640" height="720"></div>
         <div class="meta"><span class="code">${p.code}</span><h3>${esc(p.name)}</h3><span class="rupee">${rupees(style.price)}</span></div>
       </a>
       <span class="quick-label">Quick add · pick size</span>
@@ -108,6 +108,7 @@ function setupProduct() {
   pdp.setColour = swatches($('#pdpColours'), colourFor(pdp.id, prefs.colour), (v) => { setColour(v); refreshProduct(); });
   pdp.setSide = toggles($('#pdpSide'), [{ value: 'back', label: 'Back' }, { value: 'front', label: 'Front' }], 'back', (v) => {
     pdp.side = v;
+    $('#pdpWorn').hidden = pdp.style !== 'oversized' || v !== 'back';
     printProduct();
     pdp.spin?.face(v);
   });
@@ -145,6 +146,12 @@ function refreshProduct() {
   pdp.setColour(colour.id);
   $$('[data-colour-name]').forEach((el) => { el.textContent = colour.label; });
   $('#pdpPrice').innerHTML = `${rupees(style.price)}<small>each · ${esc(style.label)}</small>`;
+  // photos of people wearing it: back print on the oversized tee only
+  $('#pdpWorn').hidden = pdp.style !== 'oversized' || pdp.side !== 'back';
+  $$('#pdpWorn img').forEach((img, i) => {
+    img.src = modelShot(p.id, MODELS[i], colour.id);
+    img.alt = `${p.name} on the back of a ${colour.label.toLowerCase()} tee worn by a ${MODELS[i]}`;
+  });
   $('#pdpFallback').src = shot(p.id, pdp.style, colour.id);
   $('#pdpFallback').alt = `${p.name} on the ${colour.label.toLowerCase()} ${style.label}`;
   $('#pdpArt').src = art(p.id, colour.id);
@@ -152,7 +159,7 @@ function refreshProduct() {
   $('#pdpArtCard').style.background = colour.hex;
   $('#pdpArtCard').classList.toggle('on-dark', Boolean(colour.dark));
   $('#pdpMore').innerHTML = PRODUCTS.filter((x) => x.id !== p.id).map((x) => `
-    <li><a href="#/p/${x.id}"><img src="${shot(x.id, pdp.style, colourFor(x.id, prefs.colour))}" alt="" loading="lazy" width="640" height="720"><span>${esc(x.name)}</span></a></li>`).join('');
+    <li><a href="#/p/${x.id}"><img src="${cardShot(x.id, pdp.style, colourFor(x.id, prefs.colour))}" alt="" loading="lazy" width="640" height="720"><span>${esc(x.name)}</span></a></li>`).join('');
   pdp.shirt?.setStyle(pdp.style);
   printProduct();
   $('#sizeHelp').href = waLink(`Hi One Layer, please help me pick a size for "${p.name}" (${style.label}).`);

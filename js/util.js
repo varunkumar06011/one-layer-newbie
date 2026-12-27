@@ -1,4 +1,4 @@
-import { SHOP, SIZES, STYLES, COLOURS, PRODUCTS } from './catalog.js';
+import { SHOP, SIZES, STYLES, COLOURS, PRODUCTS, modelFor } from './catalog.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -12,6 +12,9 @@ export const colourFor = (id, choice) => colourOf(choice === 'mix' ? PRODUCTS.fi
 /* white keeps the plain file name */
 export const variant = (id, style, colour = 'white') => `${id}-${style}${colour === 'white' ? '' : `-${colour}`}`;
 export const shot = (id, style, colour) => `assets/shots/${variant(id, style, colour)}.webp`;
+export const modelShot = (id, who, colour = 'white') => `assets/models/${id}-${who}${colour === 'white' ? '' : `-${colour}`}.webp`;
+/* The shop picture: a person wearing the tee. There is no such photo of the collar tee. */
+export const cardShot = (id, style, colour) => (style === 'oversized' ? modelShot(id, modelFor(id), colour) : shot(id, style, colour));
 export const art = (id, colour = 'white') => {
   const tone = PRODUCTS.find((p) => p.id === id)?.tones?.[colour];
   return `assets/art/${id}${tone ? `-${tone}` : ''}.webp`;

@@ -13,7 +13,7 @@ if (!address) {
 } else {
   const site = address.replace(/\/?$/, '/');
   const pages = join(resolve(import.meta.dirname, '..'), 'p');
-  const previous = /(<meta property="og:(?:image|url)" content=")[^"]*?((?:assets\/shots|p)\/[^"/]+")/g;
+  const previous = /(<meta property="og:(?:image|url)" content=")[^"]*?((?:assets\/(?:shots|models)|p)\/[^"/]+")/g;
   for (const name of await readdir(pages)) {
     const file = join(pages, name);
     const html = await readFile(file, 'utf8');

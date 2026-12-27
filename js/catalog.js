@@ -10,6 +10,10 @@ export const SHOP = {
   crew: 'MVS',
 };
 
+/* Who wears a design in its shop picture. Pictures are made by tools/models.py. */
+export const MODELS = ['man', 'woman'];
+export const modelFor = (id) => MODELS[PRODUCTS.findIndex((p) => p.id === id) % MODELS.length];
+
 export const SIZES = ['M', 'L', 'XL', 'XXL'];
 
 export const STYLES = {

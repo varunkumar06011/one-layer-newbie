@@ -7,7 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
-import { PRODUCTS, STYLES, COLOURS, SHOP } from '../js/catalog.js';
+import { PRODUCTS, STYLES, COLOURS, SHOP, modelFor } from '../js/catalog.js';
 
 const root = resolve(import.meta.dirname, '..');
 const site = (process.env.SITE_URL || 'https://varunkumar06011.github.io/one-layer-newbie/').replace(/\/?$/, '/');
@@ -45,6 +45,10 @@ for (const style of Object.values(STYLES)) {
       await save(`${name}.webp`, webp);
       await save(`${name}.jpg`, jpg);
 
+      // WhatsApp previews show a person wearing it where there is such a photo
+      const picture = style.id === 'oversized'
+        ? `assets/models/${product.id}-${modelFor(product.id)}${suffix(colour)}.jpg`
+        : `assets/shots/${name}.jpg`;
       const title = `${product.name}, ${colour.label} ${style.label} (₹${style.price}) | ${SHOP.name}`;
       const target = `../index.html#/p/${product.id}?style=${style.id}&colour=${colour.id}`;
       await writeFile(join(pages, `${name}.html`), `<!doctype html>
@@ -54,7 +58,7 @@ for (const style of Object.values(STYLES)) {
 <meta property="og:type" content="product">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="Sizes M, L, XL, XXL. Order on WhatsApp.">
-<meta property="og:image" content="${site}assets/shots/${name}.jpg">
+<meta property="og:image" content="${site}${picture}">
 <meta property="og:url" content="${site}p/${name}.html">
 <meta http-equiv="refresh" content="0; url=${target}">
 <p><a href="${target}">${title}</a></p>
