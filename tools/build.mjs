@@ -1,7 +1,7 @@
 /* Re-renders the product photos from the 3D tee and writes the share pages.
  *
- *   npm install && npm run build
- *   SITE_URL=https://your-domain.example/ npm run build   # for WhatsApp link previews
+ *   npm install && npm run photos
+ *   SITE_URL=https://your-domain.example/ npm run photos   # for WhatsApp link previews
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';

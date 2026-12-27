@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node tools/serve.mjs",
-    "build": "node tools/build.mjs"
+    "build": "node tools/links.mjs",
+    "photos": "node tools/build.mjs"
   },
   "devDependencies": {
     "playwright": "^1.50.0"

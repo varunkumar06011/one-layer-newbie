@@ -9,20 +9,21 @@ T-shirt shop by MVS, friends from the corner. Ready designs and custom pieces, w
 
 ## Put it online
 
-It is a plain static site, so there is nothing to build first.
+It is a plain static site. The product photos and share pages are saved in the repository, so no host has to render anything.
 
-- **GitHub Pages:** merge this into `main`, then repository Settings → Pages → Deploy from a branch → `main` / `/ (root)`.
-- **Netlify or Vercel:** import the repository. Leave the build command empty and publish the root folder.
+- **Vercel:** import the repository and deploy. `vercel.json` already holds the settings, and the WhatsApp link previews are pointed at your Vercel address on each deploy.
+- **GitHub Pages:** repository Settings → Pages → Deploy from a branch → `main` / `/ (root)`.
+- **Anywhere else:** publish the root folder.
 
-After you know the real address, run this once so WhatsApp link previews show the T-shirt picture:
+For an address other than GitHub Pages or Vercel, run `SITE_URL=https://your-address/ npm run build` once and commit the changed pages in `p/`.
+
+After changing a design, price or colour, make the photos again (this needs a browser, so do it on your computer):
 
 ```bash
 npm install
 npx playwright install chromium
-SITE_URL=https://your-address/ npm run build
+npm run photos
 ```
-
-The default address used is `https://varunkumar06011.github.io/one-layer-newbie/`.
 
 ## Run on your computer
 
@@ -47,7 +48,7 @@ Prices in a message can be edited by the sender, so check the total against your
 | What | Where |
 | --- | --- |
 | Prices, WhatsApp number, sizes, shirt colours, design names | `js/catalog.js` |
-| Add a design | put the file in `tools/source/`, add a line in `tools/prepare_art.py` and in `js/catalog.js`, then `python3 tools/prepare_art.py && npm run build`. For dark shirts also add a recipe in `tools/variants.py` and `tones` in the catalog. |
+| Add a design | put the file in `tools/source/`, add a line in `tools/prepare_art.py` and in `js/catalog.js`, then `python3 tools/prepare_art.py && npm run photos`. For dark shirts also add a recipe in `tools/variants.py` and `tones` in the catalog. |
 | Page text | `index.html` |
 | Look | `css/styles.css` |
 | The 3D shirt | `js/shirt3d.js` |

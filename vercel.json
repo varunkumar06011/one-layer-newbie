@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "echo No packages needed",
+  "buildCommand": "node tools/links.mjs",
+  "outputDirectory": "."
+}
