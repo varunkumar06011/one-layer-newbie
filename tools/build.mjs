@@ -7,7 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { serve } from './serve.mjs';
-import { PRODUCTS, STYLES, SHOP } from '../js/catalog.js';
+import { PRODUCTS, STYLES, COLOURS, SHOP } from '../js/catalog.js';
 
 const root = resolve(import.meta.dirname, '..');
 const site = (process.env.SITE_URL || 'https://varunkumar06011.github.io/one-layer-newbie/').replace(/\/?$/, '/');
@@ -27,20 +27,27 @@ await page.waitForFunction('window.ready');
 
 const save = async (file, dataUrl) => writeFile(join(shots, file), Buffer.from(dataUrl.split(',')[1], 'base64'));
 
-for (const style of Object.values(STYLES)) {
-  await save(`blank-${style.id}.webp`, await page.evaluate((s) => window.shoot(null, s, -0.25), style.id));
-  for (const product of PRODUCTS) {
-    const name = `${product.id}-${style.id}`;
-    const { webp, jpg } = await page.evaluate(([id, s]) => window.shoot(id, s).then(async () => ({
-      webp: window.encode('image/webp', 0.86),
-      jpg: window.encode('image/jpeg', 0.84, '#e6e3da'),
-    })), [product.id, style.id]);
-    await save(`${name}.webp`, webp);
-    await save(`${name}.jpg`, jpg);
+// white keeps the plain name, matching variant() in js/util.js
+const suffix = (colour) => (colour.id === 'white' ? '' : `-${colour.id}`);
 
-    const title = `${product.name}, ${style.label} (₹${style.price}) | ${SHOP.name}`;
-    const target = `../index.html#/p/${product.id}?style=${style.id}`;
-    await writeFile(join(pages, `${name}.html`), `<!doctype html>
+// the two blank tees beside the custom studio banner
+await save('blank-oversized-lavender.webp', await page.evaluate(() => window.shoot(null, 'oversized', 'lavender', -0.25)));
+await save('blank-collar-blue.webp', await page.evaluate(() => window.shoot(null, 'collar', 'blue', -0.25)));
+
+for (const style of Object.values(STYLES)) {
+  for (const colour of COLOURS) {
+    for (const product of PRODUCTS) {
+      const name = `${product.id}-${style.id}${suffix(colour)}`;
+      const { webp, jpg } = await page.evaluate((args) => window.shoot(...args).then(() => ({
+        webp: window.encode('image/webp', 0.86),
+        jpg: window.encode('image/jpeg', 0.84, '#e6e3da'),
+      })), [product.id, style.id, colour.id]);
+      await save(`${name}.webp`, webp);
+      await save(`${name}.jpg`, jpg);
+
+      const title = `${product.name}, ${colour.label} ${style.label} (₹${style.price}) | ${SHOP.name}`;
+      const target = `../index.html#/p/${product.id}?style=${style.id}&colour=${colour.id}`;
+      await writeFile(join(pages, `${name}.html`), `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
@@ -52,7 +59,8 @@ for (const style of Object.values(STYLES)) {
 <meta http-equiv="refresh" content="0; url=${target}">
 <p><a href="${target}">${title}</a></p>
 `);
-    console.log('rendered', name);
+    }
+    console.log('rendered', style.id, colour.id);
   }
 }
 

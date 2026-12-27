@@ -1,5 +1,5 @@
-import { PRODUCTS, STYLES, SIZES, SHOP } from './catalog.js';
-import { $, $$, esc, rupees, waLink, shot, art, toggles, styleOptions, sizeOptions, stepper, toast } from './util.js';
+import { PRODUCTS, STYLES, SIZES, SHOP, COLOURS } from './catalog.js';
+import { $, $$, esc, rupees, waLink, shot, art, colourOf, swatches, toggles, styleOptions, sizeOptions, stepper, toast } from './util.js';
 import { bag, describe } from './store.js';
 import { Shirt, createStage, frame, spinner, loadImage } from './shirt3d.js';
 import { makePhoto } from './photo.js';
@@ -7,19 +7,27 @@ import { createRail } from './rail.js';
 import { createStudio } from './studio.js';
 import { orderId, orderMessage, orderSlip } from './order.js';
 
-const prefs = { style: 'oversized', filter: 'all' };
+const prefs = { style: 'oversized', colour: 'white', filter: 'all' };
 
 $$('[data-phone]').forEach((el) => { el.textContent = SHOP.phoneLabel; });
 $$('[data-wa]').forEach((el) => { el.href = waLink(el.dataset.wa); });
 $('#footPrices').textContent = [...Object.values(STYLES).map((s) => `${s.label} ${rupees(s.price)}`), SIZES.join(' ')].join(' · ');
 
-/* ---------- shared tee style (rail + shop) ---------- */
+/* ---------- tee style and colour, shared by rail, shop and product page ---------- */
 let rail;
 const switches = $$('[data-style-switch]').map((host) => toggles(host, styleOptions(true), prefs.style, (v) => setStyle(v)));
 function setStyle(v) {
   prefs.style = v;
   switches.forEach((set) => set(v));
   rail?.setStyle(v);
+  renderGrid();
+}
+const colourSwitches = $$('[data-colour-switch]').map((host) => swatches(host, prefs.colour, (v) => setColour(v)));
+function setColour(v) {
+  prefs.colour = v;
+  colourSwitches.forEach((set) => set(v));
+  $$('[data-colour-name]').forEach((el) => { el.textContent = colourOf(v).label; });
+  rail?.setColour(v);
   renderGrid();
 }
 
@@ -33,11 +41,11 @@ const FILTERS = [
 toggles($('#filters'), FILTERS, prefs.filter, (v) => { prefs.filter = v; renderGrid(); });
 
 function renderGrid() {
-  const style = STYLES[prefs.style];
+  const style = STYLES[prefs.style], colour = colourOf(prefs.colour);
   $('#grid').innerHTML = PRODUCTS.filter(FILTERS.find((f) => f.value === prefs.filter).test).map((p) => `
     <li class="item" style="--ink-tone:${p.ink}">
       <a href="#/p/${p.id}">
-        <div class="pic"><img src="${shot(p.id, style.id)}" alt="${esc(p.name)} print on a white ${esc(style.label)}" loading="lazy" width="640" height="720"></div>
+        <div class="pic"><img src="${shot(p.id, style.id, colour.id)}" alt="${esc(p.name)} print on a ${colour.label.toLowerCase()} ${esc(style.label)}" loading="lazy" width="640" height="720"></div>
         <div class="meta"><span class="code">${p.code}</span><h3>${esc(p.name)}</h3><span class="rupee">${rupees(style.price)}</span></div>
       </a>
       <span class="quick-label">Quick add · pick size</span>
@@ -55,15 +63,16 @@ $('#grid').addEventListener('click', (e) => {
 
 async function addReady(id, style, side, size, qty) {
   const p = PRODUCTS.find((x) => x.id === id);
-  let thumb = shot(id, style);
+  const colour = colourOf(prefs.colour);
+  let thumb = shot(id, style, colour.id);
   if (side === 'back') {
     try {
-      const image = await loadImage(art(id));
-      thumb = makePhoto({ style, colour: '#f4f2ec', prints: { back: { image, width: p.width } } });
+      const image = await loadImage(art(id, colour.id));
+      thumb = makePhoto({ style, colour: colour.hex, prints: { back: { image, width: p.width } } });
     } catch { /* keep the front photo */ }
   }
-  bag.add({ id, style, colour: 'white', side, size, qty, thumb });
-  toast(`Added: ${p.name}, ${size}`);
+  bag.add({ id, style, colour: colour.id, side, size, qty, thumb });
+  toast(`Added: ${p.name}, ${colour.label}, ${size}`);
 }
 
 /* ---------- product page ---------- */
@@ -90,10 +99,11 @@ function setupProduct() {
 
   pdp.setStyle = toggles($('#pdpStyle'), styleOptions(true), pdp.style, (v) => {
     pdp.style = v;
-    prefs.style = v;
-    switches.forEach((set) => set(v));
+    setStyle(v);
     refreshProduct();
   });
+  // the colour swatches here are part of the shared set; this adds the preview update
+  $('#pdpColours').addEventListener('click', (e) => { if (e.target.closest('button')) refreshProduct(); });
   pdp.setSide = toggles($('#pdpSide'), [{ value: 'front', label: 'Front' }, { value: 'back', label: 'Back' }], 'front', (v) => {
     pdp.side = v;
     printProduct();
@@ -117,21 +127,30 @@ function setupProduct() {
 }
 
 async function printProduct() {
-  const id = pdp.id, p = PRODUCTS.find((x) => x.id === id);
+  const id = pdp.id, colour = prefs.colour, p = PRODUCTS.find((x) => x.id === id);
   if (!pdp.stage) return;
-  const image = await loadImage(art(id));
-  if (pdp.id !== id) return;
+  const image = await loadImage(art(id, colour));
+  if (pdp.id !== id || prefs.colour !== colour) return;
+  // shirt and print change together, so black ink never sits on a black tee
+  pdp.shirt.setColour(colourOf(colour).hex);
   pdp.shirt.setPrint('front', pdp.side === 'front' ? { image, width: p.width } : null);
   pdp.shirt.setPrint('back', pdp.side === 'back' ? { image, width: p.width } : null);
 }
 
 function refreshProduct() {
   const p = PRODUCTS.find((x) => x.id === pdp.id);
-  const style = STYLES[pdp.style];
+  const style = STYLES[pdp.style], colour = colourOf(prefs.colour);
   $('#pdpPrice').innerHTML = `${rupees(style.price)}<small>each · ${esc(style.label)}</small>`;
-  $('#pdpFallback').src = shot(p.id, pdp.style);
-  $('#pdpFallback').alt = `${p.name} on the ${style.label}`;
+  $('#pdpFallback').src = shot(p.id, pdp.style, colour.id);
+  $('#pdpFallback').alt = `${p.name} on the ${colour.label.toLowerCase()} ${style.label}`;
+  $('#pdpArt').src = art(p.id, colour.id);
+  $('#pdpArt').alt = `${p.name} artwork as printed on ${colour.label.toLowerCase()}`;
+  $('#pdpArtCard').style.background = colour.hex;
+  $('#pdpArtCard').classList.toggle('on-dark', Boolean(colour.dark));
+  $('#pdpMore').innerHTML = PRODUCTS.filter((x) => x.id !== p.id).map((x) => `
+    <li><a href="#/p/${x.id}"><img src="${shot(x.id, pdp.style, colour.id)}" alt="" loading="lazy" width="640" height="720"><span>${esc(x.name)}</span></a></li>`).join('');
   pdp.shirt?.setStyle(pdp.style);
+  printProduct();
   $('#sizeHelp').href = waLink(`Hi One Layer, please help me pick a size for "${p.name}" (${style.label}).`);
 }
 
@@ -151,14 +170,9 @@ function showProduct(id) {
   $('#pdpCode').textContent = p.code;
   $('#pdpName').textContent = p.name;
   $('#pdpLine').textContent = p.line;
-  $('#pdpArt').src = art(p.id);
-  $('#pdpArt').alt = `${p.name} artwork`;
-  $('#pdpMore').innerHTML = PRODUCTS.filter((x) => x.id !== id).map((x) => `
-    <li><a href="#/p/${x.id}"><img src="${shot(x.id, pdp.style)}" alt="" loading="lazy" width="640" height="720"><span>${esc(x.name)}</span></a></li>`).join('');
-  $('#pdpMore').scrollLeft = 0;
   document.documentElement.style.setProperty('--accent', p.ink);
   refreshProduct();
-  printProduct();
+  $('#pdpMore').scrollLeft = 0;
   pdp.stage?.refit();
   pdp.stage?.start();
 }
@@ -299,8 +313,9 @@ let shown = null;
 function route() {
   const [path, query] = location.hash.split('?');
   const [, page = '', id] = path.split('/');
-  const linked = new URLSearchParams(query).get('style');
-  if (STYLES[linked]) setStyle(linked);
+  const linked = new URLSearchParams(query);
+  if (STYLES[linked.get('style')]) setStyle(linked.get('style'));
+  if (COLOURS.some((c) => c.id === linked.get('colour'))) setColour(linked.get('colour'));
   let view = 'home';
   if (page === 'p' && PRODUCTS.some((p) => p.id === id)) view = 'product';
   else if (page === 'studio') view = 'studio';
@@ -314,7 +329,7 @@ function route() {
   if (view !== 'studio') studio?.show(false);
 
   if (view === 'home') {
-    if (!rail) rail = createRail({ style: prefs.style, onOpen: (pid) => { location.hash = `#/p/${pid}`; } });
+    if (!rail) rail = createRail({ style: prefs.style, colour: prefs.colour, onOpen: (pid) => { location.hash = `#/p/${pid}`; } });
     renderGrid();
     const anchor = ['shop', 'how', 'about'].includes(page) && document.getElementById(page);
     if (anchor) requestAnimationFrame(() => anchor.scrollIntoView());

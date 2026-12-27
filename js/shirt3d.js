@@ -355,13 +355,21 @@ function knit(kind) {
   return tex;
 }
 
+const images = new Map();
+
 export function loadImage(src) {
-  return new Promise((resolve, reject) => {
+  if (images.has(src)) return images.get(src);
+  const loading = new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`Could not load ${src}`));
     img.src = src;
   });
+  if (!src.startsWith('blob:') && !src.startsWith('data:')) {
+    images.set(src, loading);
+    loading.catch(() => images.delete(src));
+  }
+  return loading;
 }
 
 export class Shirt {

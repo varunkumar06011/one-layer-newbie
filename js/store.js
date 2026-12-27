@@ -5,7 +5,7 @@ const KEY = 'onelayer.bag.v1';
 const listeners = new Set();
 
 const valid = (i) => i && STYLES[i.style] && SIZES.includes(i.size) && i.qty > 0
-  && typeof i.thumb === 'string' && (i.custom || PRODUCTS.some((p) => p.id === i.id));
+  && COLOURS.some((c) => c.id === i.colour) && typeof i.thumb === 'string' && (i.custom || PRODUCTS.some((p) => p.id === i.id));
 
 function load() {
   try {
@@ -32,7 +32,7 @@ export const bag = {
   get count() { return items.reduce((n, i) => n + i.qty, 0); },
   get total() { return items.reduce((n, i) => n + i.qty * STYLES[i.style].price, 0); },
   add(item) {
-    const key = item.custom ? `custom:${Date.now()}:${item.size}` : [item.id, item.style, item.side, item.size].join(':');
+    const key = item.custom ? `custom:${Date.now()}:${item.size}` : [item.id, item.style, item.colour, item.side, item.size].join(':');
     const same = items.find((i) => i.key === key);
     if (same) same.qty = Math.min(50, same.qty + item.qty);
     else items.push({ ...item, key });

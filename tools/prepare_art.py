@@ -2,13 +2,16 @@
 
 White paper becomes transparent ("colour to alpha"), so on a white tee the
 print looks exactly like the original file. Run: python3 tools/prepare_art.py
-To add a design: drop the file in tools/source, add a line to DESIGNS, run
-this, then add the design to js/catalog.js.
+Versions for dark and coloured shirts are made by tools/variants.py.
+To add a design: drop the file in tools/source, add a line to DESIGNS (and a
+recipe in variants.py), run this, then add the design to js/catalog.js.
 """
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+import variants
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "source"
@@ -52,7 +55,13 @@ def main():
         out = trim(to_alpha(img))
         if max(out.size) > 1200:
             out.thumbnail((1200, 1200), Image.LANCZOS)
+        margin = max(8, out.width // 45)  # room for the white edge on dark shirts
+        padded = Image.new("RGBA", (out.width + 2 * margin, out.height + 2 * margin), (0, 0, 0, 0))
+        padded.paste(out, (margin, margin))
+        out = padded
         out.save(ROOT / "assets" / "art" / f"{name}.webp", quality=92, method=6)
+        for tone, recipe in variants.RECIPES.get(name, {}).items():
+            variants.make(out, recipe).save(ROOT / "assets" / "art" / f"{name}-{tone}.webp", quality=92, method=6)
         print(f"{name:16s} {out.size[0]}x{out.size[1]}  aspect={out.size[0]/out.size[1]:.3f}")
 
     logo = trim(to_alpha(Image.open(SRC / "logo.png"), floor=0.1), pad=4)

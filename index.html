@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>One Layer — T-shirts off the rail, or made your way</title>
-  <meta name="description" content="Printed oversized tees (₹250) and collar T-shirts (₹350) in M to XXL. Ready designs or your own artwork. Order on WhatsApp.">
+  <meta name="description" content="Printed oversized tees (₹250) and collar T-shirts (₹350) in M to XXL. Five colours, ready designs or your own artwork. Order on WhatsApp.">
   <meta name="theme-color" content="#ece9e1">
   <meta property="og:title" content="One Layer">
   <meta property="og:description" content="Ready designs and custom tees. Order on WhatsApp.">
@@ -33,7 +33,10 @@
       <section class="rail" aria-label="Designs on the rail">
         <div class="rail-head">
           <h1>Pick one off the rail.<br><em>Or bring your own.</em></h1>
-          <div class="seg" data-style-switch aria-label="T-shirt style"></div>
+          <div class="rail-opts">
+            <div class="seg" data-style-switch aria-label="T-shirt style"></div>
+            <div class="swatches small" data-colour-switch role="group" aria-label="T-shirt colour"></div>
+          </div>
         </div>
         <div class="rail-stage">
           <canvas id="railCanvas" tabindex="0" aria-label="3D clothing rail. Use left and right arrow keys to browse, Enter to open."></canvas>
@@ -57,11 +60,14 @@
       <section class="shop" id="shop">
         <div class="sec-head">
           <h2>The drop</h2>
-          <p>Ready to order. Every design goes on either tee, in M, L, XL and XXL.</p>
+          <p>Ready to order. Every design goes on either tee, in five colours and sizes M, L, XL and XXL.</p>
         </div>
         <div class="controls">
           <div class="filters" id="filters" role="group" aria-label="Filter designs"></div>
-          <div class="seg" data-style-switch aria-label="T-shirt style"></div>
+          <div class="shop-opts">
+            <div class="seg" data-style-switch aria-label="T-shirt style"></div>
+            <div class="swatches small" data-colour-switch role="group" aria-label="T-shirt colour"></div>
+          </div>
         </div>
         <ul class="grid" id="grid"></ul>
       </section>
@@ -73,8 +79,8 @@
           <a class="btn light" href="#/studio">Open the custom studio</a>
         </div>
         <div class="yours-art" aria-hidden="true">
-          <img src="assets/shots/blank-oversized.webp" alt="" loading="lazy" width="640" height="720">
-          <img src="assets/shots/blank-collar.webp" alt="" loading="lazy" width="640" height="720">
+          <img src="assets/shots/blank-oversized-lavender.webp" alt="" loading="lazy" width="640" height="720">
+          <img src="assets/shots/blank-collar-blue.webp" alt="" loading="lazy" width="640" height="720">
         </div>
       </section>
 
@@ -121,6 +127,7 @@
           <p class="price" id="pdpPrice"></p>
 
           <fieldset><legend>Tee</legend><div class="seg wide-seg" id="pdpStyle"></div></fieldset>
+          <fieldset><legend>Colour <small data-colour-name>White</small></legend><div class="swatches" id="pdpColours" data-colour-switch role="group" aria-label="T-shirt colour"></div></fieldset>
           <fieldset><legend>Print on</legend><div class="seg" id="pdpSide"></div></fieldset>
           <fieldset><legend>Size <a id="sizeHelp" target="_blank" rel="noopener">Need help with size?</a></legend><div class="sizes" id="pdpSizes"></div></fieldset>
           <p class="error" id="pdpError" role="alert" hidden>Choose a size first.</p>
@@ -129,8 +136,8 @@
             <button type="button" class="btn" id="pdpAdd">Add to bag</button>
             <button type="button" class="btn solid" id="pdpNow">Order now</button>
           </div>
-          <p class="fine">Colour: white. No online payment; you confirm the order on WhatsApp.</p>
-          <figure class="artcard"><img id="pdpArt" alt=""><figcaption>The artwork, flat</figcaption></figure>
+          <p class="fine">No online payment; you confirm the order on WhatsApp.</p>
+          <figure class="artcard" id="pdpArtCard"><img id="pdpArt" alt=""><figcaption>The print on this colour</figcaption></figure>
         </div>
       </div>
       <section class="more"><h2>Also on the rail</h2><ul class="strip" id="pdpMore"></ul></section>

@@ -1,6 +1,6 @@
 /* Turns the bag + address into (a) one order photo and (b) a WhatsApp message. */
 import { SHOP, STYLES } from './catalog.js';
-import { rupees } from './util.js';
+import { rupees, variant } from './util.js';
 import { bag, describe } from './store.js';
 import { loadImage } from './shirt3d.js';
 
@@ -20,7 +20,7 @@ export function orderMessage(id, who) {
     lines.push(`${n + 1}) *${d.name}*, ${d.style}`);
     lines.push(`Size ${item.size} | Qty ${item.qty} | ${d.colour} | ${d.side} | ${rupees(d.price * item.qty)}`);
     if (item.details) lines.push(item.details);
-    if (!item.custom && isLive()) lines.push(new URL(`p/${item.id}-${item.style}.html`, location.href).href);
+    if (!item.custom && isLive()) lines.push(new URL(`p/${variant(item.id, item.style, item.colour)}.html`, location.href).href);
     lines.push('');
   });
   lines.push(`*Total: ${rupees(bag.total)}* (${bag.count} pcs, not paid yet)`, '');

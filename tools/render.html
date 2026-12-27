@@ -4,7 +4,7 @@
 <canvas id="c"></canvas>
 <script type="module">
   import { Shirt, createStage, frame, loadImage } from '../js/shirt3d.js';
-  import { PRODUCTS } from '../js/catalog.js';
+  import { PRODUCTS, COLOURS } from '../js/catalog.js';
 
   const shirt = new Shirt('oversized');
   const stage = createStage(document.getElementById('c'), {
@@ -14,12 +14,13 @@
   stage.scene.add(shirt.group);
 
   // id = null gives a blank tee
-  window.shoot = async (id, style, yaw = 0, side = 'front') => {
+  window.shoot = async (id, style, colour = 'white', yaw = 0, side = 'front') => {
     const p = PRODUCTS.find((x) => x.id === id);
     shirt.setStyle(style);
+    shirt.setColour(COLOURS.find((c) => c.id === colour).hex);
     shirt.setPrint('front', null);
     shirt.setPrint('back', null);
-    if (p) shirt.setPrint(side, { image: await loadImage(`../assets/art/${id}.webp`), width: p.width });
+    if (p) shirt.setPrint(side, { image: await loadImage(`../assets/art/${id}${p.tones?.[colour] ? `-${p.tones[colour]}` : ''}.webp`), width: p.width });
     shirt.group.rotation.y = yaw;
     stage.render();
     return window.encode('image/webp', 0.86);

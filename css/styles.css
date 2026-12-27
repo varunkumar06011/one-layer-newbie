@@ -190,6 +190,12 @@ legend a, legend small { float: right; letter-spacing: 0; text-transform: none; 
 }
 @media (max-height: 520px) and (max-width: 860px) { .stage { position: relative; top: 0; } }
 
+.swatches.small { gap: 9px; }
+.swatches.small button { width: 30px; height: 30px; }
+.rail-opts { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.shop-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.artcard.on-dark figcaption { color: #d5d6dc; }
+
 /* studio */
 .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
 .swatches button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--hair); background: var(--c); }
@@ -204,7 +210,7 @@ legend a, legend small { float: right; letter-spacing: 0; text-transform: none; 
 .upload input:focus-visible + span { outline: 3px solid #2f5bff; }
 .upload + .fine { margin: 6px 0 12px; }
 .picks { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
-.picks button { flex: 0 0 62px; height: 62px; padding: 4px; background: #fff; border: 1.5px solid var(--hair); }
+.picks button { flex: 0 0 62px; height: 62px; padding: 4px; background: var(--tee, #fff); border: 1.5px solid var(--hair); }
 .picks button[aria-pressed="true"] { border: 2.5px solid var(--ink); }
 .picks img { width: 100%; height: 100%; object-fit: contain; }
 .check { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 14px; }
@@ -272,7 +278,8 @@ footer img { width: min(720px, 90%); height: auto; margin: 0 auto 26px; }
 @media (max-width: 760px) {
   :root { --top: 56px; }
   .top nav .wide { display: none; }
-  .rail { min-height: 560px; }
+  .rail { min-height: 620px; }
+  .rail-opts { align-items: flex-start; gap: 10px; }
   .rail-head { flex-direction: column; gap: 10px; }
   .rail-head h1 { font-size: clamp(18px, 5.6vw, 34px); }
   .rail-foot { grid-template-columns: 1fr; gap: 10px; justify-items: center; text-align: center; padding-top: 10px; }

@@ -3,6 +3,7 @@
 T-shirt shop by MVS, friends from the corner. Ready designs and custom pieces, with orders sent on WhatsApp. No payment gateway and no server.
 
 - Oversized tee ₹250, collar T-shirt ₹350, sizes M, L, XL, XXL
+- White, black, blue, lavender and beige, with prints that adjust to the shirt colour
 - 3D clothing rail on the home page, 3D preview on every product and in the custom studio
 - Orders go to WhatsApp **93917 98370** with a generated photo of the tees, sizes and quantities
 
@@ -46,7 +47,7 @@ Prices in a message can be edited by the sender, so check the total against your
 | What | Where |
 | --- | --- |
 | Prices, WhatsApp number, sizes, shirt colours, design names | `js/catalog.js` |
-| Add a design | put the file in `tools/source/`, add a line in `tools/prepare_art.py` and in `js/catalog.js`, then `python3 tools/prepare_art.py && npm run build` |
+| Add a design | put the file in `tools/source/`, add a line in `tools/prepare_art.py` and in `js/catalog.js`, then `python3 tools/prepare_art.py && npm run build`. For dark shirts also add a recipe in `tools/variants.py` and `tones` in the catalog. |
 | Page text | `index.html` |
 | Look | `css/styles.css` |
 | The 3D shirt | `js/shirt3d.js` |
@@ -59,7 +60,7 @@ Prices in a message can be edited by the sender, so check the total against your
 - **Print files:** `who-are-you` and `dont-look-back` are very small (about 260 px wide) and will print blurry. Use larger originals for production.
 - **Reverie** reads "Some roads are half different". If you meant "hit different", fix the artwork.
 - **Size chart:** none is shown because measurements were not provided. "Need help with size?" opens WhatsApp.
-- **Custom studio colours** (white, black, navy, lavender, red, sand) are a starting list. Keep only the ones you can supply.
+- **Printing on black and blue:** use the matching file in `assets/art` (for example `lone-wolf-dark.webp`). It needs a printer that can lay white ink. Print one sample before a batch.
 
 ## Credits
 

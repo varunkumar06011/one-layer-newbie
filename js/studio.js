@@ -1,7 +1,7 @@
 /* Custom studio: upload a picture and/or type a line, see it on the tee, add to bag. */
 import { Shirt, createStage, frame, spinner, loadImage } from './shirt3d.js';
 import { PRODUCTS, STYLES, COLOURS } from './catalog.js';
-import { $, $$, esc, art, rupees, toggles, styleOptions, sizeOptions, stepper, toast, waLink } from './util.js';
+import { $, $$, esc, art, colourOf, swatches, rupees, toggles, styleOptions, sizeOptions, stepper, toast, waLink } from './util.js';
 import { makePhoto } from './photo.js';
 import { bag } from './store.js';
 
@@ -12,11 +12,11 @@ const FONTS = {
   type: { label: 'Typewriter', css: (px) => `${px}px "DM Mono", monospace`, upper: false },
 };
 
-const blank = () => ({ source: null, from: null, knock: false, text: '', font: 'wide', ink: 'original', scale: 1, y: 0 });
+const blank = () => ({ source: null, from: null, knock: false, text: '', font: 'wide', ink: 'auto', scale: 1, y: 0 });
 const state = { style: 'oversized', colour: 'white', side: 'front', size: null, front: blank(), back: blank() };
 
-const hex = () => COLOURS.find((c) => c.id === state.colour).hex;
-const isDark = () => ['black', 'navy', 'red'].includes(state.colour);
+const hex = () => colourOf(state.colour).hex;
+const isDark = () => Boolean(colourOf(state.colour).dark);
 const hasContent = (s) => Boolean(s.source || s.text.trim());
 
 /* white paper -> transparent, same maths as tools/prepare_art.py */
@@ -33,18 +33,40 @@ function knockOut(canvas) {
   g.putImageData(data, 0, 0);
 }
 
+/* A cut-out drawing in dark, colourless ink: the kind that vanishes on a dark tee. */
+function isDarkInk(canvas) {
+  const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+  let clear = 0, ink = 0, light = 0, spread = 0, seen = 0;
+  for (let i = 0; i < d.length; i += 16) {
+    seen++;
+    if (d[i + 3] < 40) { clear++; continue; }
+    ink++;
+    light += (d[i] + d[i + 1] + d[i + 2]) / 3;
+    spread += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
+  }
+  return clear / seen > 0.15 && ink > 0 && light / ink < 90 && spread / ink < 40;
+}
+
 /* Flatten one side (picture + words) into a single transparent canvas. */
 function compose(s) {
   if (!hasContent(s)) return null;
   const W = 1000;
   let picture = null;
   if (s.source) {
-    const k = Math.min(W / s.source.width, 1300 / s.source.height);
+    // our own designs have a version made for each shirt colour
+    const source = (s.ink === 'auto' && s.from && s.tones?.[state.colour]) || s.source;
+    const k = Math.min(W / source.width, 1300 / source.height);
     picture = document.createElement('canvas');
-    picture.width = Math.max(1, Math.round(s.source.width * k));
-    picture.height = Math.max(1, Math.round(s.source.height * k));
-    picture.getContext('2d').drawImage(s.source, 0, 0, picture.width, picture.height);
+    picture.width = Math.max(1, Math.round(source.width * k));
+    picture.height = Math.max(1, Math.round(source.height * k));
+    picture.getContext('2d', { willReadFrequently: true }).drawImage(source, 0, 0, picture.width, picture.height);
     if (s.knock) knockOut(picture);
+    if (s.ink === 'auto' && !s.from && isDark() && isDarkInk(picture)) {
+      const p = picture.getContext('2d');
+      p.globalCompositeOperation = 'source-in';
+      p.fillStyle = '#f6f4ee';
+      p.fillRect(0, 0, picture.width, picture.height);
+    }
   }
 
   const font = FONTS[s.font];
@@ -71,7 +93,7 @@ function compose(s) {
     g.fillStyle = isDark() ? '#f4f2ec' : '#101218';
     g.fillText(text, W / 2, out.height - px * 0.62);
   }
-  if (s.ink !== 'original') {
+  if (s.ink === 'white' || s.ink === 'black') {
     g.globalCompositeOperation = 'source-in';
     g.fillStyle = s.ink === 'white' ? '#f6f4ee' : '#101218';
     g.fillRect(0, 0, out.width, out.height);
@@ -117,15 +139,15 @@ export function createStudio() {
   });
   price();
 
-  toggles($('#stColours'), COLOURS.map((c) => ({ value: c.id, label: '', attrs: `style="--c:${c.hex}" aria-label="${c.label}"` })), state.colour, (v) => {
+  swatches($('#stColours'), state.colour, (v) => {
     state.colour = v;
     shirt.setColour(hex());
-    $('#stColourName').textContent = COLOURS.find((c) => c.id === v).label;
+    $('#stColourName').textContent = colourOf(v).label;
+    $$('#stPicks img').forEach((img) => { img.src = art(img.parentElement.dataset.id, v); });
+    $('#stPicks').style.setProperty('--tee', hex());
     redrawAll();
-    const dull = ['front', 'back'].some((s) => state[s].source && state[s].ink === 'original');
-    if (isDark() && dull) toast('Black artwork hides on dark tees. Try White ink.');
   });
-  $('#stColourName').textContent = 'White';
+  $('#stColourName').textContent = colourOf(state.colour).label;
 
   const sideButtons = () => {
     $$('#stSide button').forEach((b) => {
@@ -144,8 +166,8 @@ export function createStudio() {
     redraw();
   });
   const setInk = toggles($('#stInk'), [
-    { value: 'original', label: 'Original' }, { value: 'white', label: 'White' }, { value: 'black', label: 'Black' },
-  ], 'original', (v) => {
+    { value: 'auto', label: 'Auto' }, { value: 'original', label: 'Original' }, { value: 'white', label: 'White' }, { value: 'black', label: 'Black' },
+  ], 'auto', (v) => {
     state[state.side].ink = v;
     redraw();
   });
@@ -170,9 +192,13 @@ export function createStudio() {
   $('#stPicks').onclick = async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    const side = state.side;
-    const image = await loadImage(art(b.dataset.id));
-    Object.assign(state[side], { source: image, from: b.dataset.id, knock: false, upload: false });
+    const side = state.side, id = b.dataset.id;
+    const tones = {};
+    const [image] = await Promise.all([
+      loadImage(art(id)),
+      ...COLOURS.map(async (c) => { tones[c.id] = await loadImage(art(id, c.id)); }),
+    ]);
+    Object.assign(state[side], { source: image, tones, from: id, knock: false, upload: false });
     changed();
   };
 
@@ -233,7 +259,7 @@ export function createStudio() {
       if (d.from) bits.push(`design "${PRODUCTS.find((p) => p.id === d.from).name}"`);
       if (d.upload) bits.push(`my picture "${d.upload}"`);
       if (d.text.trim()) bits.push(`text "${d.text.trim()}" (${FONTS[d.font].label})`);
-      if (d.ink !== 'original') bits.push(`${d.ink} ink`);
+      if (d.ink === 'white' || d.ink === 'black') bits.push(`${d.ink} ink`);
       return `${s === 'front' ? 'Front' : 'Back'}: ${bits.join(', ')}`;
     }).join('; ');
     bag.add({

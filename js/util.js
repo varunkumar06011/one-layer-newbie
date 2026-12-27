@@ -1,4 +1,4 @@
-import { SHOP, SIZES, STYLES } from './catalog.js';
+import { SHOP, SIZES, STYLES, COLOURS, PRODUCTS } from './catalog.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -6,8 +6,21 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const waLink = (text) => `https://wa.me/${SHOP.whatsapp}?text=${encodeURIComponent(text)}`;
-export const shot = (id, style) => `assets/shots/${id}-${style}.webp`;
-export const art = (id) => `assets/art/${id}.webp`;
+export const colourOf = (id) => COLOURS.find((c) => c.id === id) || COLOURS[0];
+/* white keeps the plain file name */
+export const variant = (id, style, colour = 'white') => `${id}-${style}${colour === 'white' ? '' : `-${colour}`}`;
+export const shot = (id, style, colour) => `assets/shots/${variant(id, style, colour)}.webp`;
+export const art = (id, colour = 'white') => {
+  const tone = PRODUCTS.find((p) => p.id === id)?.tones?.[colour];
+  return `assets/art/${id}${tone ? `-${tone}` : ''}.webp`;
+};
+
+/* Round colour buttons. Returns a setter. */
+export function swatches(host, value, onPick) {
+  return toggles(host, COLOURS.map((c) => ({
+    value: c.id, label: '', attrs: `style="--c:${c.hex}" aria-label="${c.label}" title="${c.label}"`,
+  })), value, onPick);
+}
 
 /* A row of toggle buttons. `options` is [{value, label}]. Returns a setter. */
 export function toggles(host, options, value, onPick) {

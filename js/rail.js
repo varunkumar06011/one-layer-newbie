@@ -2,15 +2,15 @@
 import * as T from '../assets/vendor/three.min.js';
 import { Shirt, makeHanger, createStage, frame, loadImage } from './shirt3d.js';
 import { PRODUCTS, STYLES } from './catalog.js';
-import { $, rupees, shot, art } from './util.js';
+import { $, rupees, shot, art, colourOf } from './util.js';
 
 const RAIL_Y = 1.67;
 
-export function createRail({ style, onOpen }) {
+export function createRail({ style, colour, onOpen }) {
   const section = $('.rail');
   const canvas = $('#railCanvas');
   const count = PRODUCTS.length;
-  let pos = 3, target = 3, current = -1, styleId = style;
+  let pos = 3, target = 3, current = -1, styleId = style, colourId = colour, wanted = 0;
   let stage = null, flatImg = null, sideGap = 2.1, lastInput = 0;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,7 +36,7 @@ export function createRail({ style, onOpen }) {
     ticks.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
     $('#railPrev').disabled = i === 0;
     $('#railNext').disabled = i === count - 1;
-    if (flatImg) { flatImg.src = shot(p.id, styleId); flatImg.alt = `${p.name} on the ${STYLES[styleId].label}`; }
+    if (flatImg) { flatImg.src = shot(p.id, styleId, colourId); flatImg.alt = `${p.name} on the ${STYLES[styleId].label}`; }
   }
 
   $('#railPrev').onclick = () => go(Math.round(target) - 1);
@@ -67,7 +67,7 @@ export function createRail({ style, onOpen }) {
     stage.scene.add(bar);
 
     PRODUCTS.forEach((p, i) => {
-      const shirt = new Shirt(styleId, undefined, 0.036);
+      const shirt = new Shirt(styleId, colourOf(colourId).hex, 0.036);
       const pivot = new T.Group(); // hangs from the rail, so it swings from there
       pivot.position.y = RAIL_Y;
       shirt.group.position.y = -RAIL_Y;
@@ -77,10 +77,8 @@ export function createRail({ style, onOpen }) {
       pivot.userData.index = i;
       stage.scene.add(pivot);
       shirts.push({ shirt, pivot, swing: 0, speed: 0 });
-      loadImage(art(p.id))
-        .then((image) => shirt.setPrint('front', { image, width: p.width }))
-        .catch(() => {});
     });
+    dye();
     stage.start();
   } catch (err) {
     console.warn('3D unavailable, showing photos instead', err);
@@ -91,6 +89,17 @@ export function createRail({ style, onOpen }) {
     current = -1;
     label(3);
     flatImg.onclick = () => onOpen(PRODUCTS[current].id);
+  }
+
+  /* Shirt colour and matching prints change in one go, once the artwork is in. */
+  async function dye() {
+    const colour = colourId, ticket = ++wanted;
+    const images = await Promise.all(PRODUCTS.map((p) => loadImage(art(p.id, colour)).catch(() => null)));
+    if (ticket !== wanted) return;
+    shirts.forEach((s, i) => {
+      s.shirt.setColour(colourOf(colour).hex);
+      if (images[i]) s.shirt.setPrint('front', { image: images[i], width: PRODUCTS[i].width });
+    });
   }
 
   let lastPos = pos;
@@ -166,6 +175,13 @@ export function createRail({ style, onOpen }) {
     setStyle(id) {
       styleId = id;
       shirts.forEach((s) => s.shirt.setStyle(id));
+      const i = current;
+      current = -1;
+      label(i);
+    },
+    setColour(id) {
+      colourId = id;
+      if (stage) dye();
       const i = current;
       current = -1;
       label(i);
